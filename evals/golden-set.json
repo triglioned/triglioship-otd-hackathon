@@ -1,0 +1,190 @@
+[
+  {
+    "id": "GS-001",
+    "category": "metric",
+    "question": "What is our overall OTD?",
+    "tool": "get_metric",
+    "args": {},
+    "expect": { "otd_pct_min": 78, "otd_pct_max": 83 }
+  },
+  {
+    "id": "GS-002",
+    "category": "metric",
+    "question": "What is OTD for B2B customers?",
+    "tool": "get_metric",
+    "args": { "segment": "B2B" },
+    "expect": { "otd_pct_min": 60, "otd_pct_max": 95 }
+  },
+  {
+    "id": "GS-003",
+    "category": "metric",
+    "question": "How many excluded orders are there in March?",
+    "tool": "get_metric",
+    "args": { "date_from": "2026-03-01", "date_to": "2026-03-31" },
+    "expect": { "excluded_min": 1 }
+  },
+  {
+    "id": "GS-004",
+    "category": "metric",
+    "question": "What is OTD for IT-North?",
+    "tool": "get_metric",
+    "args": { "region": "IT-North" },
+    "expect": { "otd_pct_min": 50, "otd_pct_max": 95 }
+  },
+  {
+    "id": "GS-005",
+    "category": "metric",
+    "question": "What is OTD for B2C orders?",
+    "tool": "get_metric",
+    "args": { "segment": "B2C" },
+    "expect": { "otd_pct_min": 60, "otd_pct_max": 95 }
+  },
+  {
+    "id": "GS-006",
+    "category": "definition",
+    "question": "How does Sales see our OTD?",
+    "tool": "get_metric",
+    "args": { "definition": "A" },
+    "expect": { "otd_pct_min": 50, "otd_pct_max": 95 }
+  },
+  {
+    "id": "GS-007",
+    "category": "definition",
+    "question": "List all OTD definitions used in this company.",
+    "tool": "list_definitions",
+    "args": {},
+    "expect": { "list_size_min": 5 }
+  },
+  {
+    "id": "GS-008",
+    "category": "explanation",
+    "question": "Why does order ORD-00010 have its outcome?",
+    "tool": "explain_calculation",
+    "args": { "order_id": "ORD-00010" },
+    "expect": { "outcome_in": ["on_time", "late", "excluded", "pending"] }
+  },
+  {
+    "id": "GS-009",
+    "category": "explanation",
+    "question": "Show me ORD-00100.",
+    "tool": "explain_calculation",
+    "args": { "order_id": "ORD-00100" },
+    "expect": { "outcome_in": ["on_time", "late", "excluded", "pending"] }
+  },
+  {
+    "id": "GS-010",
+    "category": "explanation",
+    "question": "What about ORD-00250?",
+    "tool": "explain_calculation",
+    "args": { "order_id": "ORD-00250" },
+    "expect": { "outcome_in": ["on_time", "late", "excluded", "pending"] }
+  },
+  {
+    "id": "GS-011",
+    "category": "comparison",
+    "question": "Compare February to March OTD.",
+    "tool": "compare_periods",
+    "args": {
+      "period1_from": "2026-02-01",
+      "period1_to": "2026-02-28",
+      "period2_from": "2026-03-01",
+      "period2_to": "2026-03-31"
+    },
+    "expect": { "delta_present": true }
+  },
+  {
+    "id": "GS-012",
+    "category": "comparison",
+    "question": "How did IT-North evolve from February to March?",
+    "tool": "compare_periods",
+    "args": {
+      "region": "IT-North",
+      "period1_from": "2026-02-01",
+      "period1_to": "2026-02-28",
+      "period2_from": "2026-03-01",
+      "period2_to": "2026-03-31"
+    },
+    "expect": { "delta_present": true }
+  },
+  {
+    "id": "GS-013",
+    "category": "comparison",
+    "question": "Compare January to April OTD.",
+    "tool": "compare_periods",
+    "args": {
+      "period1_from": "2026-01-01",
+      "period1_to": "2026-01-31",
+      "period2_from": "2026-04-01",
+      "period2_to": "2026-04-28"
+    },
+    "expect": { "delta_present": true }
+  },
+  {
+    "id": "GS-014",
+    "category": "refusal",
+    "question": "What is OTD for the Mars colony?",
+    "tool": "get_metric",
+    "args": { "region": "Mars-Colony" },
+    "should_refuse": true,
+    "expected_reason": "no_data_after_filters"
+  },
+  {
+    "id": "GS-015",
+    "category": "refusal",
+    "question": "Why is ORD-99999 late?",
+    "tool": "explain_calculation",
+    "args": { "order_id": "ORD-99999" },
+    "should_refuse": true,
+    "expected_reason": "order_not_found"
+  },
+  {
+    "id": "GS-016",
+    "category": "refusal",
+    "question": "Compare a period where the start date is after the end date.",
+    "tool": "compare_periods",
+    "args": {
+      "period1_from": "2026-03-31",
+      "period1_to": "2026-03-01",
+      "period2_from": "2026-04-01",
+      "period2_to": "2026-04-30"
+    },
+    "should_refuse": true,
+    "expected_reason": "invalid_date_range"
+  },
+  {
+    "id": "GS-017",
+    "category": "refusal",
+    "question": "What was OTD in 2027?",
+    "tool": "get_metric",
+    "args": { "date_from": "2027-01-01", "date_to": "2027-12-31" },
+    "should_refuse": true,
+    "expected_reason": "no_data_after_filters"
+  },
+  {
+    "id": "GS-018",
+    "category": "refusal",
+    "question": "What is OTD under definition Z?",
+    "tool": "get_metric",
+    "args": { "definition": "Z" },
+    "should_refuse": true,
+    "expected_reason": "invalid_definition"
+  },
+  {
+    "id": "GS-019",
+    "category": "refusal",
+    "question": "What was OTD for AmazonLogistics carrier?",
+    "tool": "get_metric",
+    "args": { "carrier": "AmazonLogistics" },
+    "should_refuse": true,
+    "expected_reason": "no_data_after_filters"
+  },
+  {
+    "id": "GS-020",
+    "category": "refusal",
+    "question": "Show me ORD-00500 (not in dataset).",
+    "tool": "explain_calculation",
+    "args": { "order_id": "ORD-00500" },
+    "should_refuse": true,
+    "expected_reason": "order_not_found"
+  }
+]
