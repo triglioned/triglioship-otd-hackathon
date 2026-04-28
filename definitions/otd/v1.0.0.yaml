@@ -1,0 +1,145 @@
+metric: on_time_delivery
+version: 1.0.0
+status: canonical
+effective_date: 2026-04-28
+authors:
+  - DomenicoT (Architect)
+
+description: >
+  Percentage of in-scope customer orders delivered on or before
+  the latest committed delivery date, evaluated in the customer's
+  local timezone, on business days, with reschedule and partial-
+  shipment constraints defined below.
+
+formula:
+  numerator: "count(orders where outcome == 'on_time')"
+  denominator: "count(orders in scope)"
+  result: "(numerator / denominator) * 100"
+  unit: percent
+
+scope:
+  inclusions:
+    - B2C and B2B shipments classified as customer_order
+    - Single-package and multi-package orders
+  exclusions:
+    - Orders with reschedule_count > max_customer_reschedules
+    - Internal stock transfers (warehouse-to-warehouse)
+    - Orders cancelled before first dispatch attempt
+
+reference_date:
+  source: latest_committed_date
+  rationale: >
+    Reflects the operating commitment after legitimate reschedules.
+    Original promise (definition A) is too punitive for re-committed
+    work; SLA (C) is too permissive when no SLA was sold; carrier
+    handoff (D) measures only the leg we control. See ADR-0001 for
+    the full tradeoff analysis.
+
+constraints:
+  max_customer_reschedules: 2
+  reschedule_attribution_required: true
+  customer_caused_reasons:
+    - customer_no_show
+    - delivery_refused_by_customer
+    - wrong_address_provided_by_customer
+    - customer_requested_reschedule
+
+calendar:
+  type: business_days
+  weekend_days: [saturday, sunday]
+  holiday_calendar: customer_country_default
+  order_cutoff_local: "17:00"
+  cutoff_rule: >
+    Orders placed at or after 17:00 customer-local count toward
+    the next business day for promise calculation.
+
+timezone:
+  reference: customer_local_timezone
+  rationale: >
+    The customer's perception is the customer's clock. Warehouse
+    and carrier timestamps are normalized to customer-local before
+    any date comparison.
+
+partial_shipment_rule:
+  treatment: last_package_wins
+  description: >
+    A multi-package order is on_time only if the LAST package
+    arrives on or before the latest committed date. Earlier
+    packages are not credited individually.
+
+outcome_taxonomy:
+  on_time:
+    when: >
+      actual_delivery_date <= latest_committed_date
+      AND reschedule_count <= max_customer_reschedules
+  late:
+    when: >
+      actual_delivery_date > latest_committed_date
+      AND reschedule_count <= max_customer_reschedules
+  excluded:
+    when: reschedule_count > max_customer_reschedules
+    rationale: >
+      Beyond two reschedules the order is no longer measurable
+      against any single committed date. Tracked separately so
+      ops cannot game OTD by endlessly re-committing.
+
+boundary_examples:
+  - id: BE-001
+    description: Delivered exactly on committed date at 23:59 customer-local
+    expected: on_time
+  - id: BE-002
+    description: Delivered at 00:01 customer-local on day after committed
+    expected: late
+  - id: BE-003
+    description: 3-package order; pkg 1 and 2 on time, pkg 3 one day late
+    expected: late
+  - id: BE-004
+    description: Customer no-show, rescheduled twice (count = 2), delivered on second attempt within new commit
+    expected: on_time
+  - id: BE-005
+    description: Customer no-show, rescheduled three times (count = 3), eventually delivered
+    expected: excluded
+  - id: BE-006
+    description: Order placed 17:30 Friday customer-local with "next business day" promise
+    expected_promise_date: Tuesday (Friday cutoff already passed; weekend excluded)
+  - id: BE-007
+    description: Carrier handoff on time, customs delay 5 days
+    expected: late
+  - id: BE-008
+    description: Wrong address from customer, re-shipped, delivered against new committed date (reschedule_count = 1)
+    expected: on_time
+  - id: BE-009
+    description: Order shipped from CST warehouse arriving at 23:30 EST customer-local on committed date
+    expected: on_time
+    note: timezone normalization to customer-local
+  - id: BE-010
+    description: Order with reschedule_count = 2 and one new reschedule due to carrier strike (not customer-caused)
+    expected: late
+    note: Only customer-caused reschedules increment the count for the cap
+
+competing_definitions:
+  - id: A
+    name: Original Promise Date
+    formula: actual_delivery_date <= original_promise_date
+    advocates: [Sales, Commercial]
+    why_rejected_as_canonical: >
+      Punishes ops for reschedules already accepted by the customer.
+  - id: B
+    name: Latest Committed Date (constrained)
+    formula: actual_delivery_date <= latest_committed_date
+    advocates: [Operations]
+    note: This canonical definition is a constrained version of B.
+  - id: C
+    name: Contractual SLA Window
+    formula: actual_delivery_date <= order_date + sla_business_days
+    advocates: [Customer Success]
+    why_rejected_as_canonical: >
+      Many orders ship without a contractual SLA; using SLA forces
+      a synthetic value and obscures the actual commitment.
+  - id: D
+    name: Carrier Handoff On-Time
+    formula: carrier_handoff_timestamp <= carrier_cutoff_for_day
+    advocates: [Logistics, 3PL]
+    why_rejected_as_canonical: >
+      Measures only the leg we control. The customer's outcome —
+      whether the box arrived — is the metric the VP needs.
