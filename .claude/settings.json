@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(npm install -D *)",
+      "Bash(npm install --save-dev *)",
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run start)",
+      "Bash(npm run lint)",
+      "Bash(npm run test*)",
+      "Bash(npm run generate-data)",
+      "Bash(npm run eval)",
+      "Bash(npx tsx *)",
+      "Bash(npx vitest*)",
+      "Bash(npx tsc*)",
+      "PowerShell(npm install)",
+      "PowerShell(npm install -D *)",
+      "PowerShell(npm run *)",
+      "PowerShell(npx tsx *)",
+      "PowerShell(npx vitest*)"
+    ],
+    "ask": [],
+    "deny": []
+  }
+}

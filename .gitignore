@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+*.log
+.env
+.env.local
+.env.*.local
+data/samples/*.parquet
+data/samples/*.db
+data/samples/*.json
+!data/samples/.gitkeep
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
