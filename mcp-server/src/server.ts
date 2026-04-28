@@ -19,7 +19,8 @@ async function main(): Promise<void> {
 
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
     const { name, arguments: args } = request.params;
-    return callTool(name, (args ?? {}) as Record<string, unknown>) as CallToolResult;
+    const result = await callTool(name, (args ?? {}) as Record<string, unknown>);
+    return result as unknown as CallToolResult;
   });
 
   const transport = new StdioServerTransport();

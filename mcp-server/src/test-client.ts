@@ -63,6 +63,37 @@ async function main(): Promise<void> {
   for (const m of cmp.movers.by_region.slice(0, 5))
     console.log(`    - ${m.key}: ${fmt(m.delta_pct)}`);
 
+  console.log('\n=== explain_variance — The Panel (Feb vs Mar) ===');
+  r = await client.callTool({
+    name: 'explain_variance',
+    arguments: {
+      period1_from: '2026-02-01',
+      period1_to: '2026-02-28',
+      period2_from: '2026-03-01',
+      period2_to: '2026-03-31',
+    },
+  });
+  const panel = JSON.parse(textOf(r) ?? '{}') as {
+    delta_pct: number | null;
+    best_explanation: { dimension: string; hypothesis: string; impact_score: number; caveats: string[] };
+    alternative_theories: Array<{ dimension: string; hypothesis: string; impact_score: number }>;
+    panel_notes: string[];
+  };
+  console.log(`Δ overall: ${fmt(panel.delta_pct)}`);
+  console.log(`\nBest explanation (${panel.best_explanation.dimension}, impact ${panel.best_explanation.impact_score.toFixed(2)}):`);
+  console.log(`  ${panel.best_explanation.hypothesis}`);
+  if (panel.best_explanation.caveats.length > 0) {
+    console.log(`  Caveats: ${panel.best_explanation.caveats.join(' · ')}`);
+  }
+  console.log('\nLosing theories (kept visible, not hidden):');
+  for (const alt of panel.alternative_theories) {
+    console.log(`  - ${alt.dimension} (impact ${alt.impact_score.toFixed(2)}): ${alt.hypothesis.slice(0, 120)}…`);
+  }
+  if (panel.panel_notes.length > 0) {
+    console.log('\nPanel notes:');
+    for (const n of panel.panel_notes) console.log(`  · ${n}`);
+  }
+
   await client.close();
   console.log('\nAll tools responded.');
 }

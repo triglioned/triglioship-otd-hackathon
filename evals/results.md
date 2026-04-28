@@ -1,14 +1,14 @@
 # The Scorecard — Eval Report
 
-Run on 2026-04-28T11:21:06.287Z
+Run on 2026-04-28T11:31:47.314Z
 
 ## Overall
 
 | Metric | Value |
 |---|---|
-| Total questions | 20 |
-| Correct answers | 13 |
-| Correct refusals | 7 |
+| Total questions | 22 |
+| Correct answers | 14 |
+| Correct refusals | 8 |
 | **False confidence** | **0** |
 | Missed answers | 0 |
 | Wrong answers | 0 |
@@ -24,7 +24,8 @@ Run on 2026-04-28T11:21:06.287Z
 | definition | 2 | 2 | 100.0% |
 | explanation | 3 | 3 | 100.0% |
 | comparison | 3 | 3 | 100.0% |
-| refusal | 7 | 7 | 100.0% |
+| refusal | 8 | 8 | 100.0% |
+| panel | 1 | 1 | 100.0% |
 
 ## Per-question results
 
@@ -50,3 +51,5 @@ Run on 2026-04-28T11:21:06.287Z
 | GS-018 | refusal | What is OTD under definition Z? | correct_refusal | Refused with reason 'invalid_definition' |
 | GS-019 | refusal | What was OTD for AmazonLogistics carrier? | correct_refusal | Refused with reason 'no_data_after_filters' |
 | GS-020 | refusal | Show me ORD-00500 (not in dataset). | correct_refusal | Refused with reason 'order_not_found' |
+| GS-021 | panel | Why was March worse than February? Run the panel. | correct_answer | All expectations met |
+| GS-022 | refusal | Run the panel on a future quarter we have no data for. | correct_refusal | Refused with reason 'no_data_after_filters' |

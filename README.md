@@ -43,8 +43,8 @@ What's faked:
 | 5 | The One | **done** | Next.js 15 dashboard with filters, sparkline, trend chart, donut, 4 drill-downs |
 | 6 | The Reconciliation | **done** | 5-column table at `/reconciliation`, divergent-only toggle |
 | 7 | The Scorecard | **done** | 20-question golden set; 100% accuracy, 100% refusal accuracy, 0% false-confidence |
-| 8 | The Question (MCP) | **done** | 4 tools, stdio transport, structured refusals, deterministic PII redaction |
-| 9 | The Panel | deferred | Designed but not implemented — see "What's next" |
+| 8 | The Question (MCP) | **done** | 5 tools, stdio transport, structured refusals, deterministic PII redaction |
+| 9 | The Panel | **done** | 4 parallel subagents (region/carrier/segment/weekday), coordinator picks best, alternatives surfaced |
 
 ## Key Decisions
 
@@ -99,10 +99,10 @@ Restart Claude Desktop. Ask "What's our OTD this quarter?" — Claude picks the 
 
 In priority order:
 
-1. **The Panel (challenge 9)** — variance subagents over `compare_periods.movers`. One Task subagent per dimension (region / carrier / segment / time-of-day), each returning a structured finding. Coordinator picks the best explanation and surfaces the losing theories rather than hiding them. Context passed explicitly in each Task call (subagents don't inherit coordinator context).
-2. **PostToolUse hook for the dashboard** — surface row-level drill-down (per-order detail view) with deterministic PII redaction in the same way the MCP tool does. ADR-0002 to document why deterministic-not-prompted.
-3. **Definition v1.1** — relax `max_customer_reschedules` per customer segment (enterprise vs SMB) once stakeholders weigh in. The engine already takes config as parameter — only the YAML needs to bump.
-4. **Streaming series** — current weekly bucketing is computed per request; cache by filter signature.
+1. **The Panel — fifth subagent** — add a "by reschedule attribution" dimension (customer-caused vs carrier-caused vs weather/customs) so the coordinator can detect cap-related shifts that the four current dimensions miss.
+2. **The Panel — LLM coordinator** — current coordinator picks the highest-impact finding by deterministic scoring. A real-world version would also have an LLM reason over all findings and write the human-facing narrative, with the structured findings as evidence the LLM cannot rewrite.
+3. **Streaming series** — current weekly bucketing is computed per request; cache by filter signature.
+4. **Definition v1.1** — relax `max_customer_reschedules` per customer segment (enterprise vs SMB) once stakeholders weigh in. The engine already takes config as parameter — only the YAML needs to bump.
 5. **The Room (challenge 1)** — structured stakeholder interviews captured in `decisions/interviews/` with disagreements made explicit, not smoothed.
 6. **Drift detection** — automated test that parses `definitions/otd/v1.0.0.yaml` and verifies `OTD_V1_0_0` in `engine/src/config.ts` matches every field. Today this is human-maintained.
 

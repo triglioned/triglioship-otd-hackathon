@@ -1,8 +1,8 @@
 {
   "stats": {
-    "total": 20,
-    "correct_answer": 13,
-    "correct_refusal": 7,
+    "total": 22,
+    "correct_answer": 14,
+    "correct_refusal": 8,
     "false_confidence": 0,
     "missed_answer": 0,
     "wrong_answer": 0,
@@ -27,8 +27,12 @@
         "correct": 3
       },
       "refusal": {
-        "total": 7,
-        "correct": 7
+        "total": 8,
+        "correct": 8
+      },
+      "panel": {
+        "total": 1,
+        "correct": 1
       }
     }
   },
@@ -192,7 +196,23 @@
       "tool": "explain_calculation",
       "result": "correct_refusal",
       "detail": "Refused with reason 'order_not_found'"
+    },
+    {
+      "id": "GS-021",
+      "category": "panel",
+      "question": "Why was March worse than February? Run the panel.",
+      "tool": "explain_variance",
+      "result": "correct_answer",
+      "detail": "All expectations met"
+    },
+    {
+      "id": "GS-022",
+      "category": "refusal",
+      "question": "Run the panel on a future quarter we have no data for.",
+      "tool": "explain_variance",
+      "result": "correct_refusal",
+      "detail": "Refused with reason 'no_data_after_filters'"
     }
   ],
-  "run_at": "2026-04-28T11:21:06.284Z"
+  "run_at": "2026-04-28T11:31:47.313Z"
 }

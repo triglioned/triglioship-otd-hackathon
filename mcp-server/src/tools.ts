@@ -6,6 +6,7 @@ import {
   calculateC,
   calculateD,
   redactCustomerId,
+  runPanel,
 } from '../../engine/src';
 import type { Order } from '../../engine/src/types';
 import { loadOrders } from '../../data/dataset';
@@ -159,7 +160,7 @@ interface Tool {
   name: string;
   description: string;
   inputSchema: object;
-  handler: (args: Record<string, unknown>) => CallResult;
+  handler: (args: Record<string, unknown>) => CallResult | Promise<CallResult>;
 }
 
 export const TOOLS: Tool[] = [
@@ -428,13 +429,94 @@ REFUSAL: returns isError=true if any required date is missing or invalid, or if 
       });
     },
   },
+  {
+    name: 'explain_variance',
+    description: `Runs a panel of parallel subagents — one per dimension (region, carrier, segment, weekday) — to explain why OTD moved between two periods. Each subagent returns a structured finding with movers ranked by attributable contribution. The coordinator picks the highest-impact theory and surfaces the alternatives so the room can argue with the conclusion.
+
+USE WHEN: the user asks "why did OTD drop?", "what changed in March?", "explain the variance between Q1 and Q2". This is the answer that goes deeper than \`compare_periods\`.
+
+DOES NOT: forecast. Does not perform statistical significance testing. Does not identify root causes outside the four named dimensions (a fifth dimension would be a future panel member).
+
+INPUTS:
+- period1_from, period1_to (REQUIRED): YYYY-MM-DD, inclusive
+- period2_from, period2_to (REQUIRED): YYYY-MM-DD, inclusive
+- definition, region, carrier, segment (optional pre-filters)
+
+RESPONSE shape:
+{
+  period1, period2, delta_pct,
+  best_explanation: { dimension, hypothesis, top_culprit, movers, evidence, caveats, impact_score },
+  alternative_theories: [ ...same shape ],
+  panel_notes: [ overall caveats ]
+}
+
+Each finding's \`impact_score\` is the absolute attributable contribution of its top key to the overall delta, in OTD points. The losing theories are returned in full so a human reading the response can argue back.
+
+REFUSAL: returns isError=true with reason='invalid_date_range' or 'no_data_after_filters' on the same conditions as compare_periods.`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        period1_from: { type: 'string', description: 'YYYY-MM-DD' },
+        period1_to: { type: 'string', description: 'YYYY-MM-DD' },
+        period2_from: { type: 'string', description: 'YYYY-MM-DD' },
+        period2_to: { type: 'string', description: 'YYYY-MM-DD' },
+        definition: { type: 'string', enum: ['canonical', 'A', 'B', 'C', 'D'] },
+        region: { type: 'string' },
+        carrier: { type: 'string' },
+        segment: { type: 'string', enum: ['B2B', 'B2C'] },
+      },
+      required: ['period1_from', 'period1_to', 'period2_from', 'period2_to'],
+      additionalProperties: false,
+    },
+    handler: async (args) => {
+      const p1f = args.period1_from,
+        p1t = args.period1_to,
+        p2f = args.period2_from,
+        p2t = args.period2_to;
+      if (!isYmd(p1f) || !isYmd(p1t) || !isYmd(p2f) || !isYmd(p2t))
+        return err('invalid_input', 'Period dates must be YYYY-MM-DD');
+      if (p1f > p1t) return err('invalid_date_range', 'period1_from is after period1_to');
+      if (p2f > p2t) return err('invalid_date_range', 'period2_from is after period2_to');
+
+      const def = (args.definition as DefId | undefined) ?? 'canonical';
+      if (!isDefId(def)) return err('invalid_definition', `Unknown definition: ${String(def)}`);
+
+      const baseFilters = {
+        region: args.region as string | undefined,
+        carrier: args.carrier as string | undefined,
+        segment: args.segment as string | undefined,
+      };
+      const all = loadOrders();
+      const ordersP1 = applyFilters(all, { ...baseFilters, date_from: p1f, date_to: p1t });
+      const ordersP2 = applyFilters(all, { ...baseFilters, date_from: p2f, date_to: p2t });
+
+      if (ordersP1.length === 0)
+        return err('no_data_after_filters', 'Period 1 has zero orders after filters.');
+      if (ordersP2.length === 0)
+        return err('no_data_after_filters', 'Period 2 has zero orders after filters.');
+
+      const result = await runPanel({ ordersP1, ordersP2, def });
+      return ok({
+        definition_version: def === 'canonical' ? OTD_V1_0_0.version : `competing/${def}`,
+        period1: { from: p1f, to: p1t, ...result.period1 },
+        period2: { from: p2f, to: p2t, ...result.period2 },
+        delta_pct: result.delta_pct,
+        best_explanation: result.best_explanation,
+        alternative_theories: result.alternative_theories,
+        panel_notes: result.panel_notes,
+      });
+    },
+  },
 ];
 
-export function callTool(name: string, args: Record<string, unknown>): CallResult {
+export async function callTool(
+  name: string,
+  args: Record<string, unknown>,
+): Promise<CallResult> {
   const t = TOOLS.find((x) => x.name === name);
   if (!t) return err('unknown_tool', `Tool not found: ${name}`);
   try {
-    return t.handler(args);
+    return await t.handler(args);
   } catch (e: unknown) {
     return err('handler_exception', e instanceof Error ? e.message : 'unknown');
   }

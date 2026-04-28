@@ -186,5 +186,32 @@
     "args": { "order_id": "ORD-00500" },
     "should_refuse": true,
     "expected_reason": "order_not_found"
+  },
+  {
+    "id": "GS-021",
+    "category": "panel",
+    "question": "Why was March worse than February? Run the panel.",
+    "tool": "explain_variance",
+    "args": {
+      "period1_from": "2026-02-01",
+      "period1_to": "2026-02-28",
+      "period2_from": "2026-03-01",
+      "period2_to": "2026-03-31"
+    },
+    "expect": { "delta_present": true, "best_explanation_present": true }
+  },
+  {
+    "id": "GS-022",
+    "category": "refusal",
+    "question": "Run the panel on a future quarter we have no data for.",
+    "tool": "explain_variance",
+    "args": {
+      "period1_from": "2027-01-01",
+      "period1_to": "2027-01-31",
+      "period2_from": "2027-02-01",
+      "period2_to": "2027-02-28"
+    },
+    "should_refuse": true,
+    "expected_reason": "no_data_after_filters"
   }
 ]

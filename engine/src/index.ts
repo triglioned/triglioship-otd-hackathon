@@ -5,3 +5,4 @@ export * from './helpers';
 export * from './calculator';
 export * from './competing';
 export * from './redact';
+export * from './panel';

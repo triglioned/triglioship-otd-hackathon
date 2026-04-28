@@ -9,6 +9,7 @@ interface ExpectSpec {
   list_size_min?: number;
   outcome_in?: string[];
   delta_present?: boolean;
+  best_explanation_present?: boolean;
 }
 
 interface GoldenEntry {
@@ -48,8 +49,8 @@ function parseToolText(content: { type?: string; text?: string }[] | undefined):
   }
 }
 
-function evaluateEntry(entry: GoldenEntry): EntryResult {
-  const r = callTool(entry.tool, entry.args);
+async function evaluateEntry(entry: GoldenEntry): Promise<EntryResult> {
+  const r = await callTool(entry.tool, entry.args);
   const isError = r.isError === true;
   const parsed = parseToolText(r.content);
 
@@ -126,6 +127,11 @@ function evaluateEntry(entry: GoldenEntry): EntryResult {
     const dp = (data as { delta_pct?: unknown })?.delta_pct;
     if (dp === null || dp === undefined)
       violations.push('delta_pct missing or null');
+  }
+  if (exp.best_explanation_present === true) {
+    const be = (data as { best_explanation?: { hypothesis?: string } })?.best_explanation;
+    if (!be || typeof be.hypothesis !== 'string' || be.hypothesis.length === 0)
+      violations.push('best_explanation missing or empty');
   }
 
   if (violations.length === 0) {
@@ -238,11 +244,11 @@ function buildMarkdown(results: EntryResult[], stats: ReturnType<typeof aggregat
   return lines.join('\n');
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const goldenPath = path.resolve(process.cwd(), 'evals', 'golden-set.json');
   const golden = JSON.parse(fs.readFileSync(goldenPath, 'utf-8')) as GoldenEntry[];
 
-  const results = golden.map(evaluateEntry);
+  const results = await Promise.all(golden.map(evaluateEntry));
   const stats = aggregate(results);
 
   // Console output
@@ -287,4 +293,7 @@ function main(): void {
   }
 }
 
-main();
+main().catch((err: unknown) => {
+  console.error(err);
+  process.exit(1);
+});

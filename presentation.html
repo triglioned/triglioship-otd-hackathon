@@ -147,14 +147,15 @@
 
   <section class="slide">
     <h2>The Question — Plain English over MCP</h2>
-    <p>Four tools, structured errors, deterministic PII redaction. Claude Desktop and Claude Code both pick them up.</p>
+    <p>Five tools, structured errors, deterministic PII redaction. Claude Desktop and Claude Code both pick them up.</p>
     <table>
       <thead><tr><th>Tool</th><th>What it answers</th></tr></thead>
       <tbody>
         <tr><td><code>get_metric</code></td><td>"What's our OTD this quarter for B2B in Italy?"</td></tr>
         <tr><td><code>list_definitions</code></td><td>"Which definition does Sales use?"</td></tr>
         <tr><td><code>explain_calculation</code></td><td>"Why is ORD-00042 late?" — with all 4 alternative outcomes</td></tr>
-        <tr><td><code>compare_periods</code></td><td>"Why was March worse than February?"</td></tr>
+        <tr><td><code>compare_periods</code></td><td>"How does Q1 compare to Q2?" — flat per-dimension diff</td></tr>
+        <tr><td><code>explain_variance</code></td><td>"Why was March worse than February?" — runs The Panel</td></tr>
       </tbody>
     </table>
     <h3>Refusal &gt; false confidence</h3>
@@ -163,17 +164,17 @@
 
   <section class="slide">
     <h2>The Scorecard</h2>
-    <p>Golden set of 20 NL questions, stratified across categories. Runs in CI.</p>
+    <p>Golden set of 22 NL questions, stratified across categories. Runs in CI.</p>
     <div class="grid grid-3" style="margin-top: 2rem">
       <div class="stat">
         <div class="stat-label">Accuracy</div>
         <div class="stat-num green">100%</div>
-        <div class="stat-sub">20 / 20</div>
+        <div class="stat-sub">22 / 22</div>
       </div>
       <div class="stat">
         <div class="stat-label">Refusal accuracy</div>
         <div class="stat-num green">100%</div>
-        <div class="stat-sub">7 / 7 — every "should refuse" did</div>
+        <div class="stat-sub">8 / 8 — every "should refuse" did</div>
       </div>
       <div class="stat">
         <div class="stat-label">False-confidence rate</div>
@@ -181,7 +182,7 @@
         <div class="stat-sub">The number that gets people fired</div>
       </div>
     </div>
-    <p class="meta" style="margin-top: 1.5rem">Categories tested: metric · definition · explanation · comparison · refusal. Report: <code>evals/results.md</code></p>
+    <p class="meta" style="margin-top: 1.5rem">Categories tested: metric · definition · explanation · comparison · panel · refusal. Report: <code>evals/results.md</code></p>
   </section>
 
   <section class="slide">
@@ -211,6 +212,26 @@
   </section>
 
   <section class="slide">
+    <h2>The Panel — Argue with the Conclusion</h2>
+    <p>"Why did the metric move?" deserves more than a chart dump. <code>explain_variance</code> spins up four parallel subagents — region, carrier, segment, weekday — each returning a structured finding with movers, evidence, and caveats. Coordinator picks the highest-impact theory; the alternatives stay visible.</p>
+    <h3>Best explanation (Feb → Mar)</h3>
+    <div class="quote">
+      <strong>By segment:</strong> B2B declined by −15.4 points (89.8% → 74.4%), contributing ~−5.7 points to the overall change.
+      <br><span class="meta" style="font-size: 0.9rem">⚠ Caveat: B2C contributes nearly as much. The effect is diffuse, not concentrated on one segment.</span>
+    </div>
+    <h3>Losing theories — kept visible, not hidden</h3>
+    <table>
+      <thead><tr><th>Dimension</th><th>Top mover</th><th>Impact (pts)</th></tr></thead>
+      <tbody>
+        <tr><td>carrier</td><td>TriglioExpress −17.9</td><td>4.31</td></tr>
+        <tr><td>region</td><td>IT-North −17.8</td><td>2.76</td></tr>
+        <tr><td>weekday</td><td>Sunday +13.1</td><td>1.92</td></tr>
+      </tbody>
+    </table>
+    <p class="meta" style="margin-top: 1.5rem">The panel doesn't pretend to be sure. The room argues with structured findings, not with the agent.</p>
+  </section>
+
+  <section class="slide">
     <h2>How We Used Claude Code</h2>
     <ul>
       <li><strong>Definition-first:</strong> the YAML and ADR were written before any TypeScript. CLAUDE.md taught Claude to refuse SQL-buried calculations and to bump versions instead of mutating them.</li>
@@ -223,12 +244,12 @@
   <section class="slide">
     <h2>What's Next</h2>
     <ul>
-      <li><strong>The Panel</strong> (challenge 9): variance subagents over <code>compare_periods.movers</code>. One subagent per dimension, structured findings, coordinator picks the best explanation and shows the losing theories.</li>
-      <li><strong>PostToolUse hook</strong> for row-level drill-downs: redact PII in dashboard responses too, not just MCP. ADR documenting why deterministic-not-prompted.</li>
-      <li><strong>Definition v1.1</strong>: relax the cap by customer segment (enterprise vs SMB) once stakeholders weigh in.</li>
-      <li><strong>Streaming series</strong>: replace cached weekly buckets with on-demand bucketing per filter set.</li>
+      <li><strong>The Panel — fifth subagent</strong>: add a "by reschedule attribution" dimension so cap-driven shifts surface as a distinct finding, not noise inside region.</li>
+      <li><strong>The Panel — LLM coordinator</strong>: keep the deterministic scoring as evidence; let an LLM write the human-facing narrative on top, never rewriting the structured findings.</li>
+      <li><strong>Definition v1.1</strong>: relax <code>max_customer_reschedules</code> per customer segment (enterprise vs SMB) once stakeholders weigh in.</li>
+      <li><strong>Streaming series</strong>: cache weekly buckets per filter signature instead of recomputing each request.</li>
     </ul>
-    <p class="meta" style="margin-top: 2rem">Repo · <code>DomenicoT/</code> · README · <code>presentation.html</code> · CLAUDE.md · ADR-0001</p>
+    <p class="meta" style="margin-top: 2rem">Repo · <code>DomenicoT/</code> · README · <code>presentation.html</code> · CLAUDE.md · ADR-0001 · ADR-0002</p>
   </section>
 
 </body>
