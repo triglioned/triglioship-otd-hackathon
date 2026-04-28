@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TriglioShip — One Number, Defended</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, system-ui, "Segoe UI", sans-serif; margin: 0; background: #0a0e1a; color: #e8ecf4; }
+    .slide { min-height: 100vh; padding: 4rem 6rem; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid #1f2433; }
+    h1 { font-size: 3.25rem; margin: 0 0 1rem; line-height: 1.1; }
+    h2 { font-size: 2.25rem; margin: 0 0 1.5rem; color: #6ba3ff; }
+    h3 { font-size: 1.35rem; margin: 1.5rem 0 0.75rem; color: #c9d3eb; }
+    p, li { font-size: 1.2rem; line-height: 1.6; }
+    .meta { color: #8892a8; font-size: 1rem; }
+    .accent { color: #6ba3ff; font-weight: 600; }
+    .hero-num { font-size: 7rem; font-weight: 700; line-height: 1; color: #34d399; tabular-nums: 1; }
+    .hero-late { color: #f87171; }
+    .hero-warn { color: #fbbf24; }
+    code { background: #1f2433; padding: 0.2em 0.45em; border-radius: 4px; font-size: 0.9em; }
+    table { border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 0.55rem 1rem; border: 1px solid #2a3142; text-align: left; }
+    th { background: #1f2433; color: #6ba3ff; font-weight: 600; }
+    .grid { display: grid; gap: 1.5rem; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .stat { background: #141a2a; border: 1px solid #1f2433; border-radius: 8px; padding: 1.5rem; }
+    .stat-label { font-size: 0.85rem; color: #8892a8; text-transform: uppercase; letter-spacing: 0.08em; }
+    .stat-num { font-size: 3rem; font-weight: 700; color: #6ba3ff; line-height: 1; margin-top: 0.5rem; tabular-nums: 1; }
+    .stat-sub { font-size: 0.95rem; color: #8892a8; margin-top: 0.5rem; }
+    .green { color: #34d399; }
+    .red { color: #f87171; }
+    .amber { color: #fbbf24; }
+    .quote { border-left: 3px solid #6ba3ff; padding: 0.5rem 1.5rem; margin: 1.5rem 0; color: #c9d3eb; font-style: italic; font-size: 1.1rem; }
+    ul { padding-left: 1.5rem; }
+    li { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <section class="slide">
+    <h1>One Number, Defended.</h1>
+    <p>Scenario 4: Data &amp; Analytics — On-Time Delivery for TriglioShip Logistics</p>
+    <p class="meta">Team DomenicoT · Claude Code Hackathon · 2026</p>
+  </section>
+
+  <section class="slide">
+    <h2>The Problem</h2>
+    <p><strong>40 dashboards. One metric. Four answers.</strong></p>
+    <table>
+      <thead>
+        <tr><th>Owner</th><th>Their definition of "on-time"</th><th>Why they're not wrong</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Sales</td><td>Original promise date</td><td>That's what we sold the customer</td></tr>
+        <tr><td>Operations</td><td>Latest committed date</td><td>Reschedules are reality</td></tr>
+        <tr><td>Customer Success</td><td>Contractual SLA window</td><td>That's what's written</td></tr>
+        <tr><td>Logistics</td><td>Carrier handoff timestamp</td><td>What we actually control</td></tr>
+      </tbody>
+    </table>
+    <p class="meta" style="margin-top: 1.5rem">The new VP needs <em>one</em> number she can defend. False confidence is worse than refusal.</p>
+  </section>
+
+  <section class="slide">
+    <h2>The Definition — <code>otd@v1.0.0</code></h2>
+    <p>A constrained variant of <span class="accent">Latest Committed Date</span>. Every assumption written down once, versioned, immutable.</p>
+    <div class="grid grid-2" style="margin-top: 1.5rem">
+      <div class="stat">
+        <div class="stat-label">Reference date</div>
+        <div style="font-size: 1.3rem; margin-top: 0.5rem">Latest committed</div>
+        <div class="stat-sub">After legitimate reschedules</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Reschedule cap</div>
+        <div style="font-size: 1.3rem; margin-top: 0.5rem">2 customer-caused</div>
+        <div class="stat-sub">Beyond cap → excluded, not "on-time"</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Timezone</div>
+        <div style="font-size: 1.3rem; margin-top: 0.5rem">Customer-local</div>
+        <div class="stat-sub">Their clock, not the warehouse's</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Multi-package</div>
+        <div style="font-size: 1.3rem; margin-top: 0.5rem">Last-package-wins</div>
+        <div class="stat-sub">3 of 3 must arrive on time</div>
+      </div>
+    </div>
+    <p class="meta" style="margin-top: 1.5rem">Spec: <code>definitions/otd/v1.0.0.yaml</code> · Rationale: <code>decisions/0001-otd-canonical-definition.md</code></p>
+  </section>
+
+  <section class="slide">
+    <h2>The Number</h2>
+    <div style="text-align: center; margin: 2rem 0">
+      <div class="hero-num">80.4<span style="font-size: 4rem">%</span></div>
+      <div class="meta" style="margin-top: 1rem; font-size: 1.1rem">on-time delivery across 500 orders, Q1 2026</div>
+    </div>
+    <div class="grid grid-3" style="margin-top: 2rem">
+      <div class="stat">
+        <div class="stat-label">On time</div>
+        <div class="stat-num green">366</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Late</div>
+        <div class="stat-num red">89</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Excluded</div>
+        <div class="stat-num">36</div>
+        <div class="stat-sub">Cap exceeded · scope</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>The Reconciliation</h2>
+    <p>Same orders, five definitions, side by side.</p>
+    <div class="hero-num amber" style="font-size: 6rem; margin: 1.5rem 0">137 / 500</div>
+    <p>orders where at least one definition <strong>disagrees</strong> with the canonical.</p>
+    <div class="quote">
+      That's <strong>27.4%</strong> of the dataset. This is the conversation the VP has been avoiding.
+    </div>
+    <p class="meta">Live at <code>/reconciliation</code> with filters on divergent rows only.</p>
+  </section>
+
+  <section class="slide">
+    <h2>The Engine</h2>
+    <p>Pure TypeScript. Every result tagged with the definition version that produced it. Zero SQL views buried in BI tools.</p>
+    <div class="grid grid-3" style="margin-top: 2rem">
+      <div class="stat">
+        <div class="stat-label">Unit tests</div>
+        <div class="stat-num green">16 / 16</div>
+        <div class="stat-sub">10 boundary examples + scope/pending/calendar</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Definitions implemented</div>
+        <div class="stat-num">5</div>
+        <div class="stat-sub">Canonical + A/B/C/D for reconciliation</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Versioning</div>
+        <div style="font-size: 1.4rem; margin-top: 0.5rem; font-weight: 600">First-class</div>
+        <div class="stat-sub">v1.1.0 ships side-by-side, never mutates v1.0.0</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>The Question — Plain English over MCP</h2>
+    <p>Four tools, structured errors, deterministic PII redaction. Claude Desktop and Claude Code both pick them up.</p>
+    <table>
+      <thead><tr><th>Tool</th><th>What it answers</th></tr></thead>
+      <tbody>
+        <tr><td><code>get_metric</code></td><td>"What's our OTD this quarter for B2B in Italy?"</td></tr>
+        <tr><td><code>list_definitions</code></td><td>"Which definition does Sales use?"</td></tr>
+        <tr><td><code>explain_calculation</code></td><td>"Why is ORD-00042 late?" — with all 4 alternative outcomes</td></tr>
+        <tr><td><code>compare_periods</code></td><td>"Why was March worse than February?"</td></tr>
+      </tbody>
+    </table>
+    <h3>Refusal &gt; false confidence</h3>
+    <p>Every tool returns <code>{ isError: true, reason, message, hint }</code> on conditions the data can't honestly answer. The agent recovers; it doesn't guess.</p>
+  </section>
+
+  <section class="slide">
+    <h2>The Scorecard</h2>
+    <p>Golden set of 20 NL questions, stratified across categories. Runs in CI.</p>
+    <div class="grid grid-3" style="margin-top: 2rem">
+      <div class="stat">
+        <div class="stat-label">Accuracy</div>
+        <div class="stat-num green">100%</div>
+        <div class="stat-sub">20 / 20</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Refusal accuracy</div>
+        <div class="stat-num green">100%</div>
+        <div class="stat-sub">7 / 7 — every "should refuse" did</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">False-confidence rate</div>
+        <div class="stat-num green">0%</div>
+        <div class="stat-sub">The number that gets people fired</div>
+      </div>
+    </div>
+    <p class="meta" style="margin-top: 1.5rem">Categories tested: metric · definition · explanation · comparison · refusal. Report: <code>evals/results.md</code></p>
+  </section>
+
+  <section class="slide">
+    <h2>The Story — Feb → Mar</h2>
+    <p>The kind of question the VP actually asks: <em>"Why was March worse than February?"</em></p>
+    <div class="grid grid-2" style="margin-top: 1.5rem">
+      <div class="stat">
+        <div class="stat-label">February</div>
+        <div class="stat-num green">81.3%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">March</div>
+        <div class="stat-num amber">78.4%</div>
+        <div class="stat-sub red" style="margin-top: 0.5rem">Δ −2.9%</div>
+      </div>
+    </div>
+    <h3>Movers — by region</h3>
+    <table>
+      <thead><tr><th>Region</th><th>Δ vs Feb</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td>IT-North</td><td class="red">−17.8%</td><td>The story. Go ask ops.</td></tr>
+        <tr><td>US-East</td><td class="red">−10.7%</td><td>Smaller drop, same direction.</td></tr>
+        <tr><td>DE</td><td class="green">+9.2%</td><td>Partially offsets the decline.</td></tr>
+      </tbody>
+    </table>
+    <p class="meta" style="margin-top: 1.5rem">All four numbers came out of <code>compare_periods</code> in one MCP tool call.</p>
+  </section>
+
+  <section class="slide">
+    <h2>How We Used Claude Code</h2>
+    <ul>
+      <li><strong>Definition-first:</strong> the YAML and ADR were written before any TypeScript. CLAUDE.md taught Claude to refuse SQL-buried calculations and to bump versions instead of mutating them.</li>
+      <li><strong>Engine + tests in one pass:</strong> the 10 boundary examples in the YAML became 10 vitest cases verbatim. Documentation and the test suite are the same artifact.</li>
+      <li><strong>MCP server end-to-end:</strong> tools.ts, server.ts, and a stdio test client co-built in the same session. Tool descriptions follow the cert pattern (USE WHEN / DOES NOT / REFUSAL).</li>
+      <li><strong>Claude Code judges first:</strong> wrote the eval harness so a fresh Claude session can grade the system on its own. <code>npm run eval</code> exits non-zero if false-confidence appears.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>What's Next</h2>
+    <ul>
+      <li><strong>The Panel</strong> (challenge 9): variance subagents over <code>compare_periods.movers</code>. One subagent per dimension, structured findings, coordinator picks the best explanation and shows the losing theories.</li>
+      <li><strong>PostToolUse hook</strong> for row-level drill-downs: redact PII in dashboard responses too, not just MCP. ADR documenting why deterministic-not-prompted.</li>
+      <li><strong>Definition v1.1</strong>: relax the cap by customer segment (enterprise vs SMB) once stakeholders weigh in.</li>
+      <li><strong>Streaming series</strong>: replace cached weekly buckets with on-demand bucketing per filter set.</li>
+    </ul>
+    <p class="meta" style="margin-top: 2rem">Repo · <code>DomenicoT/</code> · README · <code>presentation.html</code> · CLAUDE.md · ADR-0001</p>
+  </section>
+
+</body>
+</html>
