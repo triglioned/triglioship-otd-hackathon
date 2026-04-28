@@ -39,9 +39,47 @@
 <body>
 
   <section class="slide">
-    <h1>One Number, Defended.</h1>
-    <p>Scenario 4: Data &amp; Analytics — On-Time Delivery for TriglioShip Logistics</p>
-    <p class="meta">Team DomenicoT · Claude Code Hackathon · 2026</p>
+    <div style="display: flex; flex-direction: column; gap: 2rem">
+      <div>
+        <h1 style="margin: 0 0 1rem">One Number, Defended.</h1>
+        <p style="font-size: 1.4rem; color: #c9d3eb; margin: 0; max-width: 1000px">
+          40 dashboards measured On-Time Delivery <span class="red"><strong>four different ways</strong></span>.
+          We replaced them with <span class="green"><strong>one defended number</strong></span>
+          — and the conversation that comes with it.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="stat">
+          <div class="stat-label">Canonical OTD</div>
+          <div class="stat-num green" style="font-size: 4rem">80.4%</div>
+          <div class="stat-sub">500 orders · Q1 2026, under one versioned definition</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Honest disagreement</div>
+          <div class="stat-num amber" style="font-size: 4rem">27.4%</div>
+          <div class="stat-sub">137/500 orders disagree across the 4 legacy definitions — the conversation the VP was avoiding</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">False-confidence rate</div>
+          <div class="stat-num green" style="font-size: 4rem">0%</div>
+          <div class="stat-sub">22/22 evals, 8/8 refusals — the system refuses what the data honestly can't say</div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin: 0 0 0.75rem; color: #6ba3ff; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.1em">What this unlocks for the business</h3>
+        <ul style="font-size: 1.15rem; line-height: 1.65; margin: 0; padding-left: 1.5rem">
+          <li>One OTD number that <strong>Sales, Ops, Customer Success and Logistics each have to defend together</strong>, not four numbers each owner can hide behind.</li>
+          <li>Plain-English questions hit the metric directly — <em>"why did March drop 3 points?"</em> gets a real answer with the losing theories visible, not a chart dump.</li>
+          <li>Versioned definition, deterministic PII redaction, structured refusals — <strong>confident-and-wrong is the failure mode we measure against</strong>, and we hit zero.</li>
+        </ul>
+      </div>
+
+      <p class="meta" style="margin: 0; font-size: 0.95rem; border-top: 1px solid #1f2433; padding-top: 1rem">
+        Scenario 4 · Data &amp; Analytics · <span class="accent">Team DomenicoT</span> · 9 of 9 challenges · Claude Code Hackathon · 2026
+      </p>
+    </div>
   </section>
 
   <section class="slide">
@@ -239,62 +277,6 @@
       <li><strong>MCP server end-to-end:</strong> tools.ts, server.ts, and a stdio test client co-built in the same session. Tool descriptions follow the cert pattern (USE WHEN / DOES NOT / REFUSAL).</li>
       <li><strong>Claude Code judges first:</strong> wrote the eval harness so a fresh Claude session can grade the system on its own. <code>npm run eval</code> exits non-zero if false-confidence appears.</li>
     </ul>
-  </section>
-
-  <section class="slide">
-    <h2>In One Minute — The Whole Story</h2>
-    <p class="quote" style="font-size: 1.4rem; font-style: normal; margin: 0.5rem 0 2rem">
-      From <span class="red"><strong>four numbers in a room</strong></span> to
-      <span class="green"><strong>one number, defended</strong></span> —
-      with the math, the evidence, and the refusals visible.
-    </p>
-
-    <div class="grid grid-3" style="margin-bottom: 1.5rem">
-      <div class="stat">
-        <div class="stat-label">Canonical OTD</div>
-        <div class="stat-num green">80.4%</div>
-        <div class="stat-sub">500 orders · Q1 2026</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Cross-definition disagreement</div>
-        <div class="stat-num amber">27.4%</div>
-        <div class="stat-sub">137 of 500 orders disagree</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">False-confidence rate</div>
-        <div class="stat-num green">0%</div>
-        <div class="stat-sub">22/22 evals · 8/8 refusals</div>
-      </div>
-    </div>
-
-    <div class="grid grid-2">
-      <div class="stat">
-        <h3 style="margin: 0 0 0.75rem 0; font-size: 1.05rem; color: #6ba3ff; text-transform: uppercase; letter-spacing: 0.06em;">What we built</h3>
-        <ul style="font-size: 1rem; line-height: 1.7; padding-left: 1.25rem; margin: 0">
-          <li><strong>1</strong> versioned YAML definition · <strong>2</strong> ADRs</li>
-          <li><strong>1</strong> pure-TypeScript engine, no I/O, no SQL views</li>
-          <li><strong>1</strong> Next.js dashboard that replaces 40</li>
-          <li><strong>1</strong> MCP server · <strong>5</strong> tools · stdio</li>
-          <li><strong>1</strong> agentic panel · <strong>4</strong> parallel subagents</li>
-        </ul>
-      </div>
-      <div class="stat">
-        <h3 style="margin: 0 0 0.75rem 0; font-size: 1.05rem; color: #6ba3ff; text-transform: uppercase; letter-spacing: 0.06em;">What we measured</h3>
-        <ul style="font-size: 1rem; line-height: 1.7; padding-left: 1.25rem; margin: 0">
-          <li><strong>22</strong> unit tests — boundary examples → code, verbatim</li>
-          <li><strong>22</strong> NL questions in the golden set</li>
-          <li><strong class="green">100%</strong> accuracy on the eval harness</li>
-          <li><strong class="green">100%</strong> refusal accuracy</li>
-          <li><strong class="green">0%</strong> confident-and-wrong</li>
-        </ul>
-      </div>
-    </div>
-
-    <p class="meta" style="margin-top: 2rem; text-align: center; font-size: 1.1rem">
-      <span class="accent"><strong>9 of 9 challenges</strong></span> ·
-      <span class="accent"><strong>11 commits</strong></span> ·
-      the journey is in <code>git log</code>
-    </p>
   </section>
 
   <section class="slide">
